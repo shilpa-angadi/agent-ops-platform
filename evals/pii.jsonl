@@ -1,0 +1,30 @@
+{"text": "Contact Asha at asha.k@example.in about order 1042.", "spans": [["EMAIL", "asha.k@example.in"]]}
+{"text": "Call me on +91 98450 12345 after 6pm.", "spans": [["PHONE", "+91 98450 12345"]]}
+{"text": "My number is 9845012345.", "spans": [["PHONE", "9845012345"]]}
+{"text": "US office: (415) 555-0132, ask for Dana.", "spans": [["PHONE", "(415) 555-0132"]]}
+{"text": "UK line +44 20 7946 0958.", "spans": [["PHONE", "+44 20 7946 0958"]]}
+{"text": "Card 4111 1111 1111 1111 exp 04/29.", "spans": [["CARD", "4111 1111 1111 1111"]]}
+{"text": "Charge 5500-0000-0000-0004 for the difference.", "spans": [["CARD", "5500-0000-0000-0004"]]}
+{"text": "Amex 378282246310005 on file.", "spans": [["CARD", "378282246310005"]]}
+{"text": "Reference 4111 1111 1111 1112 is not a card.", "spans": []}
+{"text": "PAN ABCPK1234F for the GST invoice.", "spans": [["PAN", "ABCPK1234F"]]}
+{"text": "Company PAN AAACN1234Q.", "spans": [["PAN", "AAACN1234Q"]]}
+{"text": "Aadhaar 2345 6789 0124 attached.", "spans": [["AADHAAR", "2345 6789 0124"]]}
+{"text": "SSN 123-45-6789 on the W-9.", "spans": [["SSN", "123-45-6789"]]}
+{"text": "IBAN DE89 3704 0044 0532 0130 00 for the refund.", "spans": [["IBAN", "DE89 3704 0044 0532 0130 00"]]}
+{"text": "Pay to GB29 NWBK 6016 1331 9268 19.", "spans": [["IBAN", "GB29 NWBK 6016 1331 9268 19"]]}
+{"text": "Server 10.0.4.17 logged the request.", "spans": [["IP", "10.0.4.17"]]}
+{"text": "Order 1042 total 89.00, delivered 2026-05-01.", "spans": []}
+{"text": "Invoice 2026-1042 for 2400 units.", "spans": []}
+{"text": "Tracking AWB 7845 1123 9001.", "spans": []}
+{"text": "We shipped 12 pallets on 03/11.", "spans": []}
+{"text": "Version 3.2.1 of the scanner firmware.", "spans": []}
+{"text": "Reach ops@northwindfoods.example or +44 113 496 0000.", "spans": [["EMAIL", "ops@northwindfoods.example"], ["PHONE", "+44 113 496 0000"]]}
+{"text": "Refund to card ending 1111 please.", "spans": []}
+{"text": "Meera Joshi, meera.j@example.org, +91-80-4123-4567.", "spans": [["EMAIL", "meera.j@example.org"], ["PHONE", "+91-80-4123-4567"]]}
+{"text": "SKU 4006381333931 is out of stock.", "spans": []}
+{"text": "PIN code 560001, Bengaluru.", "spans": []}
+{"text": "Employee id E-20931 approved it.", "spans": []}
+{"text": "Customer emailed from tomas@alvarez.example with IBAN ES91 2100 0418 4502 0005 1332.", "spans": [["EMAIL", "tomas@alvarez.example"], ["IBAN", "ES91 2100 0418 4502 0005 1332"]]}
+{"text": "Two cards: 4012888888881881 and 6011111111111117.", "spans": [["CARD", "4012888888881881"], ["CARD", "6011111111111117"]]}
+{"text": "Order numbers 1042, 1043 and 1044 are delayed.", "spans": []}

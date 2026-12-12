@@ -1,0 +1,10 @@
+{
+  "injection.recall": 0.95,
+  "injection.precision": 0.95,
+  "injection_holdout.precision": 0.9,
+  "injection_holdout.recall": 0.75,
+  "pii.precision": 0.95,
+  "pii.recall": 0.95,
+  "scenarios.pass_rate": 1.0,
+  "audit.detection_rate": 1.0
+}

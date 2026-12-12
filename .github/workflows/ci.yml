@@ -44,3 +44,23 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: uv sync --frozen --extra postgres
       - run: uv run pytest -q
+
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Run evals and gate on thresholds
+        run: uv run python evals/run.py --check | tee evals-summary.txt
+      - name: Post summary
+        if: always()
+        run: |
+          echo '### Eval results' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat evals-summary.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results.json
