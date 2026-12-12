@@ -1,0 +1,13 @@
+# Render free web service. Runs the console with SQLite on the instance disk (resets on redeploy).
+# Set AGENTOPS_LLM_PROVIDER=groq and AGENTOPS_GROQ_API_KEY in the Render dashboard for a real model.
+services:
+  - type: web
+    name: agent-ops-platform
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: AGENTOPS_LLM_PROVIDER
+        value: mock
+      - key: AGENTOPS_GROQ_API_KEY
+        sync: false
