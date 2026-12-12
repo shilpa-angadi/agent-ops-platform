@@ -4,6 +4,13 @@ Planner, worker and reviewer agents for customer operations, built on LangGraph.
 goes through a rules graph that can allow it, refuse it or stop and wait for a person. Every step is
 traced, and every decision lands in a tamper-evident audit log.
 
+![Demo: a refund that needs approval, an approval by the ops lead, and a blocked prompt injection](https://raw.githubusercontent.com/shilpa-angadi/agent-ops-platform/demo-media/demo.gif)
+
+35 second run in the web console: a refund over the limit pauses for approval, the ops lead approves it,
+the customer email goes out, and a prompt injection is blocked before it reaches the planner.
+[Watch the MP4](https://raw.githubusercontent.com/shilpa-angadi/agent-ops-platform/demo-media/demo.mp4).
+The recording is made by the [demo workflow](.github/workflows/demo.yml) on every change to the UI or e2e tests.
+
 ```
 request ─▶ guard ─▶ planner ─▶ worker ──(write?)──▶ context graph ─┬─ allow ──▶ run tool
                      (LLM)      │  ▲                               ├─ deny ───▶ record refusal
