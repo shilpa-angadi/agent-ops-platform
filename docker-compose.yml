@@ -1,0 +1,88 @@
+# docker compose up                      -> API + console on :8000 with Postgres
+# docker compose --profile tracing up    -> also starts self-hosted Langfuse on :3000
+# docker compose --profile local-llm up  -> also starts Ollama (then set AGENTOPS_LLM_PROVIDER=ollama)
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      AGENTOPS_DATABASE_URL: postgresql+psycopg://agentops:agentops@db:5432/agentops
+      AGENTOPS_LLM_PROVIDER: ${AGENTOPS_LLM_PROVIDER:-mock}
+      AGENTOPS_OLLAMA_URL: http://ollama:11434
+      AGENTOPS_GROQ_API_KEY: ${AGENTOPS_GROQ_API_KEY:-}
+      AGENTOPS_GEMINI_API_KEY: ${AGENTOPS_GEMINI_API_KEY:-}
+      AGENTOPS_LANGFUSE_HOST: ${AGENTOPS_LANGFUSE_HOST:-}
+      AGENTOPS_LANGFUSE_PUBLIC_KEY: ${AGENTOPS_LANGFUSE_PUBLIC_KEY:-}
+      AGENTOPS_LANGFUSE_SECRET_KEY: ${AGENTOPS_LANGFUSE_SECRET_KEY:-}
+    volumes: ["appdata:/app/data"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: agentops, POSTGRES_PASSWORD: agentops, POSTGRES_DB: agentops }
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U agentops"], interval: 3s, retries: 20 }
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["local-llm"]
+    volumes: ["ollama:/root/.ollama"]
+
+  # Langfuse v3, self-hosted. Defaults below are for local use only.
+  langfuse-web:
+    image: langfuse/langfuse:3
+    profiles: ["tracing"]
+    ports: ["3000:3000"]
+    environment: &langfuse-env
+      DATABASE_URL: postgresql://langfuse:langfuse@langfuse-db:5432/langfuse
+      SALT: local-salt
+      ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: local-secret
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: clickhouse
+      CLICKHOUSE_CLUSTER_ENABLED: "false"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_AUTH: redis
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: miniosecret
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_INIT_ORG_ID: local
+      LANGFUSE_INIT_PROJECT_ID: agentops
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: pk-lf-local
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: sk-lf-local
+      LANGFUSE_INIT_USER_EMAIL: admin@localhost.local
+      LANGFUSE_INIT_USER_PASSWORD: localpassword
+    depends_on: [langfuse-db, clickhouse, redis, minio]
+  langfuse-worker:
+    image: langfuse/langfuse-worker:3
+    profiles: ["tracing"]
+    environment: *langfuse-env
+    depends_on: [langfuse-db, clickhouse, redis, minio]
+  langfuse-db:
+    image: postgres:17-alpine
+    profiles: ["tracing"]
+    environment: { POSTGRES_USER: langfuse, POSTGRES_PASSWORD: langfuse, POSTGRES_DB: langfuse }
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.12
+    profiles: ["tracing"]
+    environment: { CLICKHOUSE_DB: default, CLICKHOUSE_USER: clickhouse, CLICKHOUSE_PASSWORD: clickhouse }
+  redis:
+    image: redis:7-alpine
+    profiles: ["tracing"]
+    command: ["redis-server", "--requirepass", "redis"]
+  minio:
+    image: minio/minio:latest
+    profiles: ["tracing"]
+    entrypoint: sh
+    command: -c "mkdir -p /data/langfuse && minio server /data"
+    environment: { MINIO_ROOT_USER: minio, MINIO_ROOT_PASSWORD: miniosecret }
+
+volumes: { appdata: {}, pgdata: {}, ollama: {} }
