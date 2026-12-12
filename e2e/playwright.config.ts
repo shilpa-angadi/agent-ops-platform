@@ -16,11 +16,12 @@ export default defineConfig({
     {
       name: "demo",
       testMatch: /demo\.spec\.ts/,
+      retries: 0,
+      timeout: 180_000,
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1280, height: 800 },
         video: { mode: "on", size: { width: 1280, height: 800 } },
-        launchOptions: { slowMo: 350 },
       },
     },
   ],
