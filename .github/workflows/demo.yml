@@ -1,0 +1,58 @@
+name: Demo recording
+
+# Records the Playwright demo, converts it to GIF and MP4, and publishes both
+# to the demo-media branch so the README can show them.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "e2e/**"
+      - ".github/workflows/demo.yml"
+  push:
+    branches: [main]
+    paths:
+      - "e2e/**"
+      - "src/agentops/templates/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: demo-media
+  cancel-in-progress: true
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - run: uv sync --frozen
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test --project=demo
+      - name: Convert video
+        run: |
+          video=$(find e2e/test-results -name '*.webm' | head -n 1)
+          test -n "$video"
+          mkdir -p media
+          ffmpeg -y -loglevel error -i "$video" -vf "fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" media/demo.gif
+          ffmpeg -y -loglevel error -i "$video" -c:v libx264 -pix_fmt yuv420p -crf 26 -movflags +faststart media/demo.mp4
+          ls -la media
+      - name: Publish to demo-media branch
+        run: |
+          cd media
+          git init -q -b demo-media
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add demo.gif demo.mp4
+          git commit -q -m "Demo recording from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" demo-media
