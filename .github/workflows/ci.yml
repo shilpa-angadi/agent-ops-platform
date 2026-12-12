@@ -64,3 +64,31 @@ jobs:
         with:
           name: eval-results
           path: evals/results.json
+
+  e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - run: uv sync --frozen
+        working-directory: .
+      - run: npm ci
+      - run: npx tsc -p .
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --project=e2e
+      - run: npx playwright test --project=demo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright
+          path: |
+            e2e/playwright-report
+            e2e/test-results

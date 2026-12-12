@@ -1,0 +1,13 @@
+{
+  "name": "agent-ops-e2e",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "demo": "playwright test --project=demo"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "^26.6.12",
+    "typescript": "5.9.3"
+  }
+}
