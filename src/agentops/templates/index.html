@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>New request</h1>
+  <form method="post" action="/runs">
+    <textarea name="request" aria-label="Request" placeholder="e.g. Order 1043 arrived scratched. Refund 150 and email the customer." required></textarea>
+    <p><button type="submit">Run</button></p>
+  </form>
+</section>
+<section class="card">
+  <h2>Recent runs</h2>
+  {% if runs %}
+  <table>
+    <thead><tr><th>Run</th><th>Request</th><th>Status</th><th>Summary</th></tr></thead>
+    <tbody>
+    {% for r in runs %}
+      <tr>
+        <td><a href="/runs/{{ r.id }}"><code>{{ r.id }}</code></a></td>
+        <td>{{ r.request }}</td>
+        <td><span class="pill s-{{ r.status }}">{{ r.status | replace("_", " ") }}</span></td>
+        <td class="muted">{{ r.summary }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">No runs yet.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Run {{ run.run_id }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Run <code>{{ run.run_id }}</code> <span class="pill s-{{ run.status }}" data-testid="run-status">{{ run.status | replace("_", " ") }}</span></h1>
+  <p>{{ run.request }}</p>
+  {% if run.error %}<p class="s-blocked">{{ run.error }}</p>{% endif %}
+  {% if run.review %}<p data-testid="review"><strong>Reviewer:</strong> {{ run.review.summary }}</p>{% endif %}
+</section>
+
+{% if run.pending %}
+<section class="card" data-testid="approval">
+  <h2>Approval needed: {{ run.pending.tool }}</h2>
+  <p>{{ run.pending.why }}</p>
+  <p class="muted">{{ run.pending.policy }}</p>
+  <ul>{% for r in run.pending.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+  <pre>{{ run.pending.args | tojson(indent=2) }}</pre>
+  <form method="post" action="/runs/{{ run.run_id }}/approval">
+    <p><input type="text" name="approver" aria-label="Your name" placeholder="Your name" required>
+       <input type="text" name="note" aria-label="Note" placeholder="Note (optional)"></p>
+    <button type="submit" name="decision" value="approve">Approve</button>
+    <button type="submit" name="decision" value="reject" class="secondary">Reject</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Steps</h2>
+  <table>
+    <thead><tr><th>#</th><th>Tool</th><th>Status</th><th>Policy</th><th>Output</th></tr></thead>
+    <tbody>
+    {% for step in run.plan or [] %}
+      {% set res = (run.results or [])[loop.index0] if loop.index0 < (run.results or [])|length else None %}
+      <tr>
+        <td>{{ loop.index0 }}</td>
+        <td><code>{{ step.tool }}</code><div class="muted">{{ step.why }}</div></td>
+        <td>{% if res %}<span class="pill s-{{ res.status }}">{{ res.status }}</span>{% else %}<span class="muted">pending</span>{% endif %}</td>
+        <td>{% if res and res.decision %}<span class="s-{{ res.decision.effect }}">{{ res.decision.effect | replace("_", " ") }}</span><div class="muted">{{ res.decision.path | join(" → ") }}</div>{% endif %}
+            {% if res and res.approver %}<div class="muted">by {{ res.approver }}</div>{% endif %}</td>
+        <td>{% if res and res.output %}<pre>{{ res.output | tojson }}</pre>{% elif res and res.error %}<span class="s-error">{{ res.error }}</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Audit trail</h2>
+  <table>
+    <thead><tr><th>Seq</th><th>Event</th><th>Actor</th><th>Hash</th></tr></thead>
+    <tbody>
+    {% for a in audit %}
+      <tr><td>{{ a.seq }}</td><td>{{ a.event | replace("_", " ") }}</td><td>{{ a.actor }}</td><td><code>{{ a.hash[:12] }}</code></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

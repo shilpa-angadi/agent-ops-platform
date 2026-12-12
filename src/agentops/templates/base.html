@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Agent Ops{% endblock %}</title>
+  <style>
+    :root { --fg:#1d2433; --muted:#5b6478; --line:#e3e6ee; --bg:#f7f8fb; --ok:#1f7a4d; --warn:#9a6700; --bad:#b42318; --accent:#2f5bd3; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--fg); background:var(--bg); }
+    header { background:#fff; border-bottom:1px solid var(--line); padding:14px 28px; display:flex; gap:16px; align-items:baseline; }
+    header a { color:var(--fg); text-decoration:none; font-weight:600; }
+    main { max-width:980px; margin:24px auto; padding:0 20px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:18px 20px; margin-bottom:16px; }
+    h1 { font-size:20px; margin:0 0 12px; } h2 { font-size:16px; margin:0 0 10px; }
+    textarea { width:100%; min-height:76px; padding:10px; font:inherit; border:1px solid var(--line); border-radius:6px; }
+    input[type=text] { padding:8px 10px; font:inherit; border:1px solid var(--line); border-radius:6px; }
+    button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+    button.secondary { background:#fff; color:var(--bad); border-color:var(--bad); }
+    table { width:100%; border-collapse:collapse; } th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:500; font-size:13px; }
+    .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; border:1px solid currentColor; }
+    .s-completed, .s-done, .s-allow { color:var(--ok); } .s-awaiting_approval, .s-require_approval, .s-incomplete { color:var(--warn); }
+    .s-blocked, .s-denied, .s-rejected, .s-error, .s-failed, .s-deny { color:var(--bad); }
+    code, pre { font:13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    pre { background:var(--bg); padding:10px; border-radius:6px; overflow-x:auto; margin:6px 0 0; }
+    .muted { color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header><a href="/">Agent Ops</a><span class="muted">planner, worker, reviewer with approvals and audit</span></header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>
