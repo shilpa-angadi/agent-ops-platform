@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+data/
+.e2e-data/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
