@@ -107,3 +107,45 @@ jobs:
           cache-to: type=gha,mode=max
       - name: Validate compose file
         run: docker compose config --quiet && docker compose --profile tracing --profile local-llm config --quiet
+
+  attribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: No tool attribution in tree or history
+        run: |
+          if git grep -niE 'co-authored-by|generated with' -- . ':(exclude).github/workflows/ci.yml'; then
+            echo "::error::tool-attribution string found in tree"; exit 1
+          fi
+          if git log --format='%B' | grep -niE 'co-authored-by|generated with'; then
+            echo "::error::tool-attribution string found in commit messages"; exit 1
+          fi
+          echo "attribution clean"
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  fresh-clone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Run it from a fresh clone, mock mode, no keys
+        run: |
+          uv sync
+          uv run agentops serve --host 127.0.0.1 --port 8000 &
+          SRV=$!
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/health && break || sleep 1; done
+          curl -sf http://127.0.0.1:8000/health
+          curl -sf http://127.0.0.1:8000/ > /dev/null
+          kill "$SRV" 2>/dev/null || true
+          echo "fresh-clone demo healthy"
